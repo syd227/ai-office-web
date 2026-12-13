@@ -6,6 +6,6 @@
  * 두 값을 채운 뒤 GitHub에 푸시하면 GitHub Pages에서 바로 동작합니다.
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
-  RELAY_URL: "https://YOUR-RELAY-SERVICE.onrender.com"
+  GOOGLE_CLIENT_ID: "152557168248-itmkjqkna489nra396ppd5n02p2pn7dc.apps.googleusercontent.com",
+  RELAY_URL: "https://ai-office-relay-36rj.onrender.com"
 };
