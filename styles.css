@@ -22,6 +22,9 @@
 
 * { box-sizing: border-box; }
 
+/* hidden 속성은 항상 이깁니다. (display:flex/grid 클래스가 [hidden]을 덮지 않도록) */
+[hidden] { display: none !important; }
+
 html, body { height: 100%; }
 
 body {
