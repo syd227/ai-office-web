@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>AI 비서실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+<style>
+/* AI 비서실 — 나(노랑) · 피클(민트) · 메타 뮤즈(연보라) */
+
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --ink: #1b1d21;
+  --muted: #6b7280;
+  --soft: #9aa3af;
+  --line: #e5e7eb;
+
+  --me: #fee500;
+  --me-ink: #1f1a00;
+
+  --pickle: #d9f6ec;
+  --pickle-ink: #0d3b2c;
+  --pickle-strong: #0f9b74;
+
+  --muse: #ede6ff;
+  --muse-ink: #2c2150;
+  --muse-strong: #6d4be0;
+}
+
+* { box-sizing: border-box; }
+
+/* hidden 속성은 항상 이깁니다. (display:flex/grid 클래스가 [hidden]을 덮지 않도록) */
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+    "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.45; }
+textarea { font: inherit; color: inherit; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+
+/* ── 로그인 ─────────────────────────────────────────────── */
+
+.login {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(120% 80% at 50% 0%, #fffbe0 0%, rgba(255, 251, 224, 0) 55%),
+    var(--bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 28px 22px 22px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+}
+
+.login-mark { font-size: 40px; line-height: 1; }
+
+.login-title { margin: 10px 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+
+.login-sub { margin: 0 0 22px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+.google-slot { display: flex; justify-content: center; min-height: 44px; }
+
+.login-error {
+  margin: 14px 0 0;
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.config-warning {
+  margin-top: 16px;
+  text-align: left;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #7a4d00;
+}
+.config-warning p { margin: 6px 0 0; line-height: 1.55; }
+
+.login-note { margin: 18px 0 0; color: var(--soft); font-size: 12px; }
+
+/* ── 앱 셸 ──────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding-top: calc(12px + env(safe-area-inset-top));
+}
+
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  background: #111; color: #fff;
+  border-radius: 12px; font-size: 18px;
+}
+.brand h1 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
+.who {
+  margin: 2px 0 0; font-size: 11.5px; color: var(--soft);
+  max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+.ghost.small { padding: 5px 10px; font-size: 12.5px; }
+.ghost:not(:disabled):active { background: #f3f4f6; }
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  flex: 1;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tab.is-active { background: #111; color: #fff; }
+
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* ── 비서실 지시 ─────────────────────────────────────────── */
+
+.scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 14px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.field-label { font-size: 12.5px; font-weight: 700; color: var(--soft); letter-spacing: 0.02em; }
+
+.segmented {
+  display: inline-flex;
+  background: #f3f4f6;
+  border-radius: 11px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.seg.is-active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+
+.composer textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 12px;
+  resize: vertical;
+  min-height: 76px;
+  max-height: 200px;
+  background: #fbfbfc;
+  outline: none;
+}
+.composer textarea:focus { border-color: #c7cad1; background: #fff; }
+
+.composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.hint { color: var(--soft); font-size: 12px; line-height: 1.45; margin: 0; }
+
+.primary {
+  border: 0;
+  background: #111;
+  color: #fff;
+  border-radius: 13px;
+  padding: 11px 18px;
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.primary:not(:disabled):active { transform: translateY(1px); }
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 2px 0;
+}
+.list-head h2 { margin: 0; font-size: 14px; }
+.sync { color: var(--soft); font-size: 11.5px; }
+
+.desk-list { display: flex; flex-direction: column; gap: 10px; }
+
+.desk-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px 14px;
+}
+.desk-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.desk-target {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.desk-target.pickle { background: var(--pickle); color: var(--pickle-strong); }
+.desk-target.muse { background: var(--muse); color: var(--muse-strong); }
+.desk-time { color: var(--soft); font-size: 11.5px; }
+
+.desk-q { margin: 0; font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
+
+.desk-a {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 14.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.waiting {
+  margin: 8px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.waiting .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #c4c9d1;
+  animation: pulse 1.2s infinite ease-in-out;
+}
+.waiting .dot:nth-child(2) { animation-delay: 0.15s; }
+.waiting .dot:nth-child(3) { animation-delay: 0.3s; }
+
+.empty {
+  margin: 18px 0;
+  text-align: center;
+  color: var(--soft);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+/* ── 채팅방 ─────────────────────────────────────────────── */
+
+.panel-room { background: var(--bg); }
+
+.room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.room-actions { display: flex; gap: 6px; }
+
+.chat {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+
+.msg { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
+.msg.right { flex-direction: row-reverse; }
+
+.avatar {
+  flex: 0 0 30px;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 800;
+  user-select: none;
+}
+.avatar.pickle { background: #bdefdd; color: #0b6b4f; }
+.avatar.muse { background: #dcd2ff; color: #5533cc; }
+
+.msg-body { display: flex; flex-direction: column; min-width: 0; max-width: 82%; }
+.msg.right .msg-body { align-items: flex-end; }
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.msg.right .name { margin: 0 2px 4px 0; }
+
+.chip {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.07);
+  color: #475569;
+  letter-spacing: 0.01em;
+}
+.chip.on-me { background: rgba(31, 26, 0, 0.14); color: #4a3c00; }
+
+.bubble {
+  max-width: 100%;
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.msg.me .bubble {
+  background: var(--me);
+  color: var(--me-ink);
+  border-bottom-right-radius: 6px;
+}
+.msg.pickle .bubble {
+  background: var(--pickle);
+  color: var(--pickle-ink);
+  border-bottom-left-radius: 6px;
+}
+.msg.muse .bubble {
+  background: var(--muse);
+  color: var(--muse-ink);
+  border-bottom-left-radius: 6px;
+}
+
+.time { margin-top: 4px; padding: 0 2px; font-size: 10.5px; color: var(--soft); }
+
+/* 2턴 이후 중계문 — 노란 말풍선 대신 가운데 한 줄 배지 */
+.relay-badge {
+  align-self: center;
+  max-width: 92%;
+  text-align: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px dashed #cbd5e1;
+  background: #fff;
+  color: #566175;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.relay-badge.done { border-style: solid; color: #475569; }
+
+.wait-line {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.wait-line .who { color: var(--soft); }
+.wait-line .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #b9bfc9;
+  animation: pulse 1.2s infinite ease-in-out;
+}
+.wait-line .dot:nth-child(2) { animation-delay: 0.15s; }
+.wait-line .dot:nth-child(3) { animation-delay: 0.3s; }
+
+.end-line {
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #eef1f4;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tidy-note {
+  align-self: center;
+  max-width: 92%;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #eef1f4;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ── 입력 ───────────────────────────────────────────────── */
+
+.room-input {
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mode-row { display: flex; gap: 6px; }
+.mode {
+  flex: 1;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #f9fafb;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mode.is-active { background: #111; border-color: #111; color: #fff; }
+
+.pill-row { display: flex; gap: 6px; }
+.pill {
+  flex: 1;
+  padding: 7px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: #4b5563;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.pill.is-active {
+  border-color: #7c5cff;
+  background: #f3eeff;
+  color: #5b3fe0;
+  font-weight: 800;
+}
+
+.input-row { display: flex; gap: 8px; align-items: flex-end; }
+.input-row textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  resize: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 12px;
+  background: #fbfbfc;
+  outline: none;
+  line-height: 1.4;
+}
+.input-row textarea:focus { border-color: #c7cad1; background: #fff; }
+.send { padding: 12px 16px; }
+
+/* ── 토스트 ─────────────────────────────────────────────── */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: min(92vw, 420px);
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: rgba(17, 24, 39, 0.92);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  z-index: 50;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting .dot, .wait-line .dot { animation: none; }
+  .chat { scroll-behavior: auto; }
+}
+
+/* 데스크톱: 가운데 정렬된 카드 안에서 */
+@media (min-width: 800px) {
+  .app {
+    height: calc(100dvh - 32px);
+    margin: 16px auto;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(17, 24, 39, 0.08);
+  }
+  .bubble { font-size: 15px; }
+}
+
+/* 아주 좁은 화면 (390px 이하) */
+@media (max-width: 400px) {
+  .topbar { padding-left: 13px; padding-right: 13px; }
+  .who { max-width: 150px; }
+  .scroll-area { padding-left: 12px; padding-right: 12px; }
+  .msg-body { max-width: 84%; }
+  .bubble { font-size: 14px; }
+  .room-input { padding-left: 10px; padding-right: 10px; }
+  .mode, .pill { font-size: 12px; }
+  .send { padding: 12px 14px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── 로그인 ───────────────────────────────────────────────── -->
+<section id="login-screen" class="login" hidden="">
+  <div class="login-card">
+    <div class="login-mark" aria-hidden="true">🤖</div>
+    <h1 class="login-title">AI 비서실</h1>
+    <p class="login-sub">피클AI · 메타 뮤즈 · 그리고 나<br>한 방에서 말하고, 둘은 회의한다</p>
+
+    <div id="google-button" class="google-slot"></div>
+    <p id="login-error" class="login-error" role="alert" hidden=""></p>
+
+    <div id="config-warning" class="config-warning" hidden="">
+      <strong>설정이 아직 비어 있어요</strong>
+      <p><code>config.js</code>의 <code>GOOGLE_CLIENT_ID</code>와 <code>RELAY_URL</code>을 실제 값으로 채우면 로그인 버튼이 나타납니다.</p>
+    </div>
+
+    <p class="login-note">허용된 이메일만 들어올 수 있어요. 로그인하면 24시간 동안 유지됩니다.</p>
+  </div>
+</section>
+
+<!-- ── 대시보드 ─────────────────────────────────────────────── -->
+<section id="app-screen" class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🤖</span>
+      <div>
+        <h1>AI 비서실</h1>
+        <p id="who" class="who">syd@example.com</p>
+      </div>
+    </div>
+    <button id="logout" class="ghost" type="button">로그아웃</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="비서실 화면">
+    <button class="tab is-active" data-tab="desk" role="tab" aria-selected="true" type="button">비서실 지시</button>
+    <button class="tab" data-tab="room" role="tab" aria-selected="false" type="button">에이전트 채팅방</button>
+  </nav>
+
+  <main>
+    <!-- 비서실 지시 -->
+    <section id="tab-desk" class="panel" role="tabpanel" aria-label="비서실 지시">
+      <div class="scroll-area">
+        <div class="card composer">
+          <div class="label-row">
+            <span class="field-label">대상</span>
+            <div class="segmented" id="desk-target" role="radiogroup" aria-label="지시 대상">
+              <button class="seg is-active" data-target="pickle" role="radio" aria-checked="true" type="button">피클AI</button>
+              <button class="seg" data-target="muse" role="radio" aria-checked="false" type="button">메타 뮤즈</button>
+            </div>
+          </div>
+          <textarea id="desk-input" rows="3" maxlength="4000" placeholder="한 번만 물어볼 내용을 적어 주세요"></textarea>
+          <div class="composer-foot">
+            <span class="hint">보내면 25초마다 새 답변을 확인해요</span>
+            <button id="desk-send" class="primary" type="button">보내기</button>
+          </div>
+        </div>
+
+        <div class="list-head">
+          <h2>지시와 답변</h2>
+          <span id="desk-sync" class="sync">마지막 확인 오후 02:57</span>
+        </div>
+        <div id="desk-list" class="desk-list" aria-live="polite"><article class="desk-item"><div class="desk-item-head"><span class="desk-target pickle">피클AI</span><span class="desk-time">오후 03:01</span></div><p class="desk-q">피클, 이번 주 금요일 전시 예매 알림 맞춰 줘</p><p class="waiting"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>피클AI 답변을 기다려요</span></p></article><article class="desk-item"><div class="desk-item-head"><span class="desk-target muse">메타 뮤즈</span><span class="desk-time">오후 02:52</span></div><p class="desk-q">뮤즈야, 봄 캠페인 카피 세 개만 뽑아 줘</p><p class="desk-a">1) 가벼워지는 봄
+2) 3월의 첫 장면
+3) 겨울을 벗은 얼굴</p></article></div>
+      </div>
+    </section>
+
+    <!-- 에이전트 채팅방 -->
+    <section id="tab-room" class="panel panel-room" role="tabpanel" aria-label="에이전트 채팅방" hidden="">
+      <div class="room-bar">
+        <div class="room-actions">
+          <button id="tidy" class="ghost small" type="button" disabled="">정리</button>
+          <button id="untidy" class="ghost small" type="button" disabled="">되돌리기</button>
+        </div>
+        <span id="room-sync" class="sync"></span>
+      </div>
+
+      <div id="chat" class="chat" aria-live="polite"></div>
+
+      <div class="room-input">
+        <div class="mode-row" role="radiogroup" aria-label="질문 방식">
+          <button class="mode is-active" data-mode="single" role="radio" aria-checked="true" type="button">💬 1회 질문</button>
+          <button class="mode" data-mode="meeting" role="radio" aria-checked="false" type="button">🤝 자동 회의</button>
+        </div>
+        <div id="pill-row" class="pill-row" role="radiogroup" aria-label="회의 턴 수" hidden="">
+          <button class="pill is-active" data-turns="4" role="radio" aria-checked="true" type="button">4턴</button>
+          <button class="pill" data-turns="6" role="radio" aria-checked="false" type="button">6턴</button>
+          <button class="pill" data-turns="8" role="radio" aria-checked="false" type="button">8턴</button>
+        </div>
+        <p id="mode-hint" class="hint">1회 질문은 피클AI가 한 번 답해요. 여러 번 주고받으려면 자동 회의를 켜세요.</p>
+        <div class="input-row">
+          <textarea id="room-input" rows="1" maxlength="4000" placeholder="피클AI에게 한 번 물어볼 내용"></textarea>
+          <button id="room-send" class="primary send" type="button">보내기</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden=""></div>
+
+
+
+
+
+
+</body></html>
