@@ -39,6 +39,7 @@ window.AI_OFFICE_CONFIG = {
    - 승인된 JavaScript 원본: `https://<내깃허브아이디>.github.io`
    - 승인된 리디렉션 URI는 필요 없습니다(GIS 팝업/버튼 방식).
 2. **RELAY_URL** — Render에 올린 릴레이 주소(끝에 `/` 없이). 같은 값을 Render의 `ALLOWED_ORIGINS`에도 넣어야 CORS가 열립니다.
+   - GitHub Pages는 https이므로 `RELAY_URL`도 **https**여야 합니다. http면 브라우저가 혼합 콘텐츠로 막습니다.
 
 같은 `GOOGLE_CLIENT_ID`를 Render 환경변수에도 넣어야 로그인이 성립합니다(릴레이가 ID 토큰의 audience를 검증).
 
@@ -54,7 +55,7 @@ window.AI_OFFICE_CONFIG = {
 - 릴레이가 `401`을 돌려주면 즉시 로그아웃 화면으로 돌아가고 저장된 세션을 지웁니다.
 - `429`를 받으면 `Retry-After` 초를 안내하고 세션은 유지합니다.
 - 탭이 백그라운드일 때는 폴링하지 않습니다(무료 플랜 사용량 절약).
-- 390px 모바일 폭까지 확인했습니다.
+- 390px 이하 좁은 화면용 미디어 쿼리를 포함합니다(패딩·말풍선 폭·글자 크기 조정).
 
 ## 로컬 확인
 
