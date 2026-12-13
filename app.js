@@ -686,7 +686,7 @@
     const input = el("room-input");
     if (state.mode === "meeting") {
       hint.textContent = `${state.turns}턴 회의 · ${TURN_HINTS[state.turns] || ""}`;
-      input.placeholder = "회의 주제를 한 줄로 적어 주세요 (예: 2027 봄 캠페인 방향)";
+      input.placeholder = "회의 주제를 한 줄로 적어 주세요";
     } else {
       hint.textContent = "1회 질문은 피클AI가 한 번 답해요. 여러 번 주고받으려면 자동 회의를 켜세요.";
       input.placeholder = "피클AI에게 한 번 물어볼 내용";

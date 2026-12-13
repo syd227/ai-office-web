@@ -350,12 +350,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   scroll-behavior: smooth;
 }
 
-.msg { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
+.msg { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
 .msg.right { flex-direction: row-reverse; }
 
 .avatar {
   flex: 0 0 30px;
   width: 30px; height: 30px;
+  margin-top: 1px;
   border-radius: 50%;
   display: grid; place-items: center;
   font-size: 12.5px; font-weight: 800;
@@ -644,7 +645,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
         <div class="list-head">
           <h2>지시와 답변</h2>
-          <span id="desk-sync" class="sync">마지막 확인 오후 02:57</span>
+          <span id="desk-sync" class="sync">마지막 확인 오후 02:58</span>
         </div>
         <div id="desk-list" class="desk-list" aria-live="polite"><article class="desk-item"><div class="desk-item-head"><span class="desk-target pickle">피클AI</span><span class="desk-time">오후 03:01</span></div><p class="desk-q">피클, 이번 주 금요일 전시 예매 알림 맞춰 줘</p><p class="waiting"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>피클AI 답변을 기다려요</span></p></article><article class="desk-item"><div class="desk-item-head"><span class="desk-target muse">메타 뮤즈</span><span class="desk-time">오후 02:52</span></div><p class="desk-q">뮤즈야, 봄 캠페인 카피 세 개만 뽑아 줘</p><p class="desk-a">1) 가벼워지는 봄
 2) 3월의 첫 장면
@@ -659,7 +660,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
           <button id="tidy" class="ghost small" type="button">정리</button>
           <button id="untidy" class="ghost small" type="button" disabled="">되돌리기</button>
         </div>
-        <span id="room-sync" class="sync">마지막 동기화 오후 02:57</span>
+        <span id="room-sync" class="sync">마지막 동기화 오후 02:58</span>
       </div>
 
       <div id="chat" class="chat" aria-live="polite"><div class="msg right me"><div class="msg-body"><p class="name"><span class="chip on-me">회의 1/4</span></p><div class="bubble">2027 봄 캠페인 방향</div><span class="time">오후 02:01</span></div></div><div class="msg muse"><div class="avatar muse" aria-hidden="true">뮤</div><div class="msg-body"><p class="name"><span>메타 뮤즈</span><span class="chip">1/4</span></p><div class="bubble">봄은 '새 시작' 각도가 좋아 보여요. 벚꽃은 이미 흔하니까, 3월 첫 주에 '가벼워지는 봄'이라는 문장으로 열고 사진은 아침 빛으로 통일하는 걸 제안합니다.</div><span class="time">오후 02:02</span></div></div><div class="relay-badge done">🤝 회의 2/4 · 피클AI 답변</div><div class="msg pickle"><div class="avatar pickle" aria-hidden="true">피</div><div class="msg-body"><p class="name"><span>피클AI</span><span class="chip">2/4</span></p><div class="bubble">실행은 3주 준비로 잡겠습니다. 첫 주 촬영, 둘째 주 편집, 셋째 주 업로드예요. 예산은 촬영 60만 원, 나머지는 광고비로 남깁니다.</div><span class="time">오후 02:05</span></div></div><div class="relay-badge">🤝 회의 3/4 · 메타 뮤즈에게 전달 중</div><div class="wait-line"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>다음 답변을 기다려요</span><span class="who">· 메타 뮤즈</span></div></div>
@@ -676,7 +677,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         </div>
         <p id="mode-hint" class="hint">4턴 회의 · 뮤즈가 먼저 말하고 피클AI가 마무리해요 · 약 10분</p>
         <div class="input-row">
-          <textarea id="room-input" rows="1" maxlength="4000" placeholder="회의 주제를 한 줄로 적어 주세요 (예: 2027 봄 캠페인 방향)"></textarea>
+          <textarea id="room-input" rows="1" maxlength="4000" placeholder="회의 주제를 한 줄로 적어 주세요"></textarea>
           <button id="room-send" class="primary send" type="button">보내기</button>
         </div>
       </div>

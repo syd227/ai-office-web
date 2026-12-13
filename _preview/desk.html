@@ -350,12 +350,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   scroll-behavior: smooth;
 }
 
-.msg { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
+.msg { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
 .msg.right { flex-direction: row-reverse; }
 
 .avatar {
   flex: 0 0 30px;
   width: 30px; height: 30px;
+  margin-top: 1px;
   border-radius: 50%;
   display: grid; place-items: center;
   font-size: 12.5px; font-weight: 800;
@@ -644,7 +645,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
         <div class="list-head">
           <h2>지시와 답변</h2>
-          <span id="desk-sync" class="sync">마지막 확인 오후 02:57</span>
+          <span id="desk-sync" class="sync">마지막 확인 오후 02:58</span>
         </div>
         <div id="desk-list" class="desk-list" aria-live="polite"><article class="desk-item"><div class="desk-item-head"><span class="desk-target pickle">피클AI</span><span class="desk-time">오후 03:01</span></div><p class="desk-q">피클, 이번 주 금요일 전시 예매 알림 맞춰 줘</p><p class="waiting"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>피클AI 답변을 기다려요</span></p></article><article class="desk-item"><div class="desk-item-head"><span class="desk-target muse">메타 뮤즈</span><span class="desk-time">오후 02:52</span></div><p class="desk-q">뮤즈야, 봄 캠페인 카피 세 개만 뽑아 줘</p><p class="desk-a">1) 가벼워지는 봄
 2) 3월의 첫 장면
