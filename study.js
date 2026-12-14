@@ -255,6 +255,13 @@
   async function openRoom(roomId) {
     state.roomId = roomId;
     renderTabs();
+    if (DEMO) {
+      state.room = DEMO_ROOMS.find((r) => r.room_id === roomId) || DEMO_ROOMS[0];
+      hide(el("empty-panel"));
+      show(el("room-panel"));
+      renderRoom();
+      return;
+    }
     try {
       const data = await api(`/api/study/room?week=${encodeURIComponent(state.week)}&room_id=${encodeURIComponent(roomId)}`);
       state.room = data.room;
@@ -359,6 +366,12 @@
     if (!text) return;
     const errorNode = el("chat-error");
     hide(errorNode);
+    if (DEMO) {
+      input.value = "";
+      appendMessage("user", text);
+      appendMessage("gemini", "미리보기 모드입니다. 실제 제미나이 답변은 로그인 후 이 방에서 이어집니다.", true);
+      return;
+    }
     state.busy = true;
     el("send").disabled = true;
     input.value = "";
@@ -391,6 +404,7 @@
   async function requestPublish() {
     const button = el("publish");
     if (!state.room || button.disabled) return;
+    if (DEMO) { toast("미리보기 모드입니다. 로그인하면 발행 요청이 전송됩니다."); return; }
     if (!window.confirm("이 방의 대화를 노션 영문·한글 DB에 발행할까요?\n(다음 발행 실행에서 기록되고, 하루 안에 반영됩니다.)")) return;
     button.disabled = true;
     try {
@@ -455,14 +469,6 @@
       state.roomId = DEMO_ROOMS[0].room_id;
       show(el("room-panel"));
       renderRoom();
-      el("chat-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-        const text = el("chat-input").value.trim();
-        if (!text) return;
-        el("chat-input").value = "";
-        appendMessage("user", text);
-        appendMessage("gemini", "미리보기 모드에서는 실제 답변이 오지 않습니다.", true);
-      }, { capture: true });
       return;
     }
     state.session = sessionStorage.getItem(KEY.session) || "";
