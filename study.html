@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#ffffff" />
+<title>주간 스터디 · 7개 직무 토론방</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%A7%AC%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="study.css" />
+</head>
+<body>
+
+<section id="login-screen" class="login" hidden>
+  <div class="login-card">
+    <div class="login-mark" aria-hidden="true">🧬</div>
+    <h1 class="login-title">주간 스터디</h1>
+    <p class="login-sub">이번 주 이슈로 7개 직무 방에서<br />제미나이와 토론하고, 노션에 발행한다</p>
+
+    <div id="google-button" class="google-slot"></div>
+    <p id="login-error" class="login-error" role="alert" hidden></p>
+
+    <div id="config-warning" class="config-warning" hidden>
+      <strong>설정이 아직 비어 있어요</strong>
+      <p><code>config.js</code>의 <code>GOOGLE_CLIENT_ID</code>와 <code>RELAY_URL</code>을 채워 주세요.</p>
+    </div>
+
+    <p class="login-note">허용된 이메일만 들어올 수 있어요. 로그인하면 24시간 유지됩니다.</p>
+  </div>
+</section>
+
+<section id="app-screen" class="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🧬</span>
+      <div>
+        <h1>주간 스터디</h1>
+        <p id="who" class="who"></p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="ghost link" href="index.html">비서실</a>
+      <button id="logout" class="ghost" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="weekbar">
+    <label class="week-label" for="week-select">주차</label>
+    <select id="week-select" class="week-select"></select>
+    <span id="week-note" class="week-note"></span>
+  </div>
+
+  <nav id="room-tabs" class="room-tabs" role="tablist" aria-label="직무 토론방"></nav>
+
+  <main class="study-main">
+    <section id="room-panel" class="panel room" hidden aria-live="polite">
+      <div id="room-head" class="room-head"></div>
+
+      <div class="scroll-area" id="room-scroll">
+        <article id="brief-card" class="card brief"></article>
+        <div id="chat" class="chat" aria-live="polite"></div>
+      </div>
+
+      <form id="chat-form" class="composer" autocomplete="off">
+        <label class="sr-only" for="chat-input">제미나이에게</label>
+        <textarea id="chat-input" rows="2" placeholder="생각을 던져 보세요 (Shift+Enter 줄바꿈)"></textarea>
+        <button id="send" class="primary send" type="submit">보내기</button>
+        <p id="chat-error" class="inline-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section id="empty-panel" class="panel empty" hidden>
+      <div class="empty-card">
+        <div class="empty-mark" aria-hidden="true">🗓️</div>
+        <h2 id="empty-title">이번 주 방이 아직 열리지 않았어요</h2>
+        <p id="empty-body">매주 금요일 21:00에 그 주 수집 데이터로 7개 방의 브리핑과 첫 질문이 열립니다.
+          일요일 24:00(월요일 00:00)에 대화가 자동으로 노션에 발행됩니다.</p>
+        <p class="muted" id="empty-detail"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</section>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<script src="study.js"></script>
+</body>
+</html>
