@@ -422,8 +422,49 @@
     });
   }
 
+  /* 미리보기: ?demo=1 이면 릴레이·로그인 없이 이번 주 방 모양을 그대로 보여 줍니다. */
+  const DEMO = /(?:^|[?&])demo=1(?:&|$)/.test(location.search);
+  const DEMO_ROOMS = [
+    { room_id: "ra_case", title: "RA · 허가·보완 사례 연구", week: "2026-W51", message_count: 2, publish_requested: false, published: null,
+      brief_md: "## 이번 주 핵심 이슈\n\n- **[EMA CHMP] 12월 회의 신약 10개 승인 권고** (2026-12-11) — CHMP가 10개 신약과 바이오시밀러 1개를 권고하고, 신규 의약품 1건에는 부정적 권고를 냈습니다.\n- **[Health Canada Approval] Ciprofloxacin 라벨 변경** (2026-12-10) — 소아 적응증 관련 라벨 문구가 바뀌었습니다.\n\n## 이번 주에 볼 관점\n\n같은 주에 나온 승인과 부정 권고를 나란히 놓고, 허가 경로 판단이 갈린 지점을 먼저 골라 보세요.",
+      opening_question: "이번 주 승인 건에서 허가 경로 판단이 갈린 지점은 어디였나요?",
+      issues: [{ title: "[EMA CHMP] 12월 회의 신약 10개 승인 권고", url: "https://www.ema.europa.eu/" }],
+      messages: [
+        { role: "user", text: "부정 권고 1건은 보완 요구가 아니라 효능 근거 부족으로 보입니다. 제출 전에 어떤 지표를 더 봐야 했을까요?" },
+        { role: "gemini", text: "부정 권고의 핵심은 통계적 유의성보다 임상적 유의성입니다. 1차 평가변수가 대리 지표였다면, 사전에 확증적 하위 분석을 설계해 두었는지가 갈림점이 됩니다. 라벨 협상 단계에서 어떤 문구를 확보했는지도 함께 확인해 보세요. 그렇다면 우리가 다음 제출에서 먼저 손봐야 할 것은 통계 계획서일까요, 환자 선정 기준일까요?" },
+      ] },
+    { room_id: "ra_project", title: "RA · 프로젝트·학습 기록", week: "2026-W51", message_count: 0, publish_requested: false, published: null,
+      brief_md: "## 이번 주 핵심 이슈\n\n- **ICH 총회 결과** (2026-12-12) — 작업반 12개가 병행 meeting을 가졌습니다.\n\n## 이번 주에 볼 관점\n\n규제 변화가 진행 중인 프로젝트의 일정표를 어떻게 바꾸는지 정리해 보세요.",
+      opening_question: "이번 주 규제 변화가 진행 중인 프로젝트 일정을 바꾸나요?", issues: [], messages: [] },
+  ];
+
   function boot() {
     bind();
+    if (DEMO) {
+      state.session = "demo";
+      state.email = "미리보기";
+      hide(el("login-screen"));
+      show(el("app-screen"));
+      el("who").textContent = "미리보기 모드 (저장되지 않음)";
+      state.weeks = ["2026-W51"];
+      state.week = "2026-W51";
+      state.rooms = DEMO_ROOMS;
+      renderWeeks();
+      renderTabs();
+      state.room = DEMO_ROOMS[0];
+      state.roomId = DEMO_ROOMS[0].room_id;
+      show(el("room-panel"));
+      renderRoom();
+      el("chat-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = el("chat-input").value.trim();
+        if (!text) return;
+        el("chat-input").value = "";
+        appendMessage("user", text);
+        appendMessage("gemini", "미리보기 모드에서는 실제 답변이 오지 않습니다.", true);
+      }, { capture: true });
+      return;
+    }
     state.session = sessionStorage.getItem(KEY.session) || "";
     state.email = sessionStorage.getItem(KEY.email) || "";
     if (!configReady()) { showLogin(""); return; }
