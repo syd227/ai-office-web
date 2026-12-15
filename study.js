@@ -12,7 +12,7 @@
   const CLIENT_ID = String(CFG.GOOGLE_CLIENT_ID || "").trim();
   const PLACEHOLDER_RE = /YOUR[-_]|EXAMPLE\.com|placeholder/i;
 
-  const KEY = { session: "ai_office_session", email: "ai_office_email" };
+  const KEY = { session: "ai_office_session", email: "ai_office_email", brief: "ai_office_study_brief" };
   const ROOM_LABEL = {
     ra_case: "RA 사례", ra_project: "RA 프로젝트", pv_kb: "PV 지식", pv_project: "PV 프로젝트",
     bd_case: "BD 케이스", msl_kb: "MSL 지식", msl_project: "MSL 프로젝트",
@@ -33,6 +33,7 @@
     room: null,
     roomId: "",
     busy: false,
+    briefOpen: false,
     toastTimer: null,
   };
 
@@ -289,7 +290,7 @@
       <div>
         <h2 class="room-title">${escapeHtml(label)}</h2>
         <div class="room-meta">
-          <span class="pill">${escapeHtml(room.week || state.week)}</span>
+          <span class="pill week-only">${escapeHtml(room.week || state.week)}</span>
           ${status}
         </div>
       </div>
@@ -298,7 +299,7 @@
         <button id="reload" class="ghost" type="button">새로고침</button>
       </div>`;
 
-    const brief = el("brief-card");
+    const brief = el("brief-body");
     const issues = (room.issues || []).map((issue) => {
       const text = escapeHtml((issue.title || "").slice(0, 90));
       return issue.url
@@ -310,11 +311,43 @@
       ${room.opening_question ? `<div class="q">${escapeHtml(room.opening_question)}</div>` : ""}
       ${issues ? `<div class="issues">${issues}</div>` : ""}`;
 
+    // 접힌 상태에서도 첫 질문(또는 이슈 수)은 한 줄로 보이게.
+    const question = String(room.opening_question || "").trim();
+    const issueCount = (room.issues || []).length;
+    el("brief-peek").textContent = question
+      ? `Q. ${question}`
+      : (issueCount ? `핵심 이슈 ${issueCount}개` : "");
+    applyBriefOpen();
+
     renderChat(room.messages || []);
     const publish = el("publish");
     if (publish) publish.addEventListener("click", requestPublish);
     el("reload").addEventListener("click", () => openRoom(state.roomId));
     if (!(room.messages || []).length) el("chat-input").focus();
+  }
+
+  /* ── 브리프 접기/펼치기 ──────────────────────────────── */
+
+  function applyBriefOpen(animate) {
+    const card = el("brief-card");
+    const body = el("brief-body");
+    const toggle = el("brief-toggle");
+    if (!card || !body || !toggle) return;
+    card.dataset.open = state.briefOpen ? "1" : "0";
+    body.hidden = !state.briefOpen;
+    toggle.setAttribute("aria-expanded", state.briefOpen ? "true" : "false");
+    if (animate && !state.briefOpen) scrollBottom();
+  }
+
+  function setBriefOpen(open) {
+    state.briefOpen = !!open;
+    try { localStorage.setItem(KEY.brief, state.briefOpen ? "1" : "0"); } catch (err) { /* 사생활 모드 등 */ }
+    applyBriefOpen(true);
+  }
+
+  function restoreBriefOpen() {
+    try { state.briefOpen = localStorage.getItem(KEY.brief) === "1"; }
+    catch (err) { state.briefOpen = false; }
   }
 
   function renderChat(messages) {
@@ -336,12 +369,19 @@
       node.appendChild(document.createTextNode(message.text || ""));
       box.appendChild(node);
     });
-    scrollBottom();
+    keepAtBottom();
   }
 
   function scrollBottom() {
     const area = el("room-scroll");
     if (area) area.scrollTop = area.scrollHeight;
+  }
+
+  /* 대화가 짧아도 스크롤이 바닥에 붙어 있도록 (이미지·폰트 로드 뒤 한 번 더) */
+  function keepAtBottom() {
+    scrollBottom();
+    requestAnimationFrame(scrollBottom);
+    setTimeout(scrollBottom, 120);
   }
 
   function appendMessage(role, text, pending) {
@@ -354,7 +394,7 @@
     node.appendChild(who);
     node.appendChild(document.createTextNode(text));
     box.appendChild(node);
-    scrollBottom();
+    keepAtBottom();
     return node;
   }
 
@@ -423,6 +463,7 @@
 
   function bind() {
     el("logout").addEventListener("click", () => logout(""));
+    el("brief-toggle").addEventListener("click", () => setBriefOpen(!state.briefOpen));
     el("chat-form").addEventListener("submit", sendMessage);
     el("chat-input").addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
@@ -433,6 +474,12 @@
     el("week-select").addEventListener("change", (event) => {
       state.roomId = "";
       loadRooms(event.target.value);
+    });
+    // 입력한 만큼 입력장 높이를 늘려 준다(최대 140px).
+    const input = el("chat-input");
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
     });
   }
 
@@ -453,6 +500,7 @@
   ];
 
   function boot() {
+    restoreBriefOpen();
     bind();
     if (DEMO) {
       state.session = "demo";
