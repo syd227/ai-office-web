@@ -341,12 +341,12 @@
 
   function setBriefOpen(open) {
     state.briefOpen = !!open;
-    try { localStorage.setItem(KEY.brief, state.briefOpen ? "1" : "0"); } catch (err) { /* 사생활 모드 등 */ }
+    try { sessionStorage.setItem(KEY.brief, state.briefOpen ? "1" : "0"); } catch (err) { /* 사생활 모드 등 */ }
     applyBriefOpen(true);
   }
 
   function restoreBriefOpen() {
-    try { state.briefOpen = localStorage.getItem(KEY.brief) === "1"; }
+    try { state.briefOpen = sessionStorage.getItem(KEY.brief) === "1"; }
     catch (err) { state.briefOpen = false; }
   }
 
@@ -404,10 +404,12 @@
     const input = el("chat-input");
     const text = input.value.trim();
     if (!text) return;
+    const resetHeight = () => { input.style.height = ""; };
     const errorNode = el("chat-error");
     hide(errorNode);
     if (DEMO) {
       input.value = "";
+      resetHeight();
       appendMessage("user", text);
       appendMessage("gemini", "미리보기 모드입니다. 실제 제미나이 답변은 로그인 후 이 방에서 이어집니다.", true);
       return;
@@ -415,6 +417,7 @@
     state.busy = true;
     el("send").disabled = true;
     input.value = "";
+    resetHeight();
     appendMessage("user", text);
     const placeholder = appendMessage("gemini", "생각 중…", true);
     try {

@@ -5,7 +5,7 @@
  *  - 위쪽 머리(헤더·주차·방 탭·방 머리)는 고정 높이, 가운데(#room-scroll)만 스크롤한다.
  *  - 대화 목록(.chat)은 스스로 스크롤하지 않는다 → 브리프와 대화가 한 줄기로 이어져
  *    스크롤 한 번에 끝까지 내려간다. (예전엔 .chat이 150px짜리 작은 창으로 잘렸다.)
- *  - 브리프는 접기/펼치기 카드. 기본은 접힘(localStorage에 선택 저장).
+ *  - 브리프는 접기/펼치기 카드. 기본은 접힘(sessionStorage에 선택 저장).
  */
 
 /* 데스크톱에서 .app의 위아래 여백이 body 밖으로 무너져 페이지가 16px 더 스크롤되던 문제 방지 */
@@ -108,7 +108,7 @@ body { display: flow-root; }
 }
 .brief-toggle:active { background: #f7f8fa; }
 .brief-toggle:focus-visible { outline: 2px solid #6d4be0; outline-offset: -2px; }
-.brief-caret { flex: 0 0 auto; width: 12px; font-size: 11px; color: #6b7280; transition: transform .15s ease; }
+.brief-caret { flex: 0 0 auto; width: 13px; font-size: 16px; font-weight: 700; line-height: 1; color: #6b7280; transition: transform .15s ease; }
 .brief[data-open="1"] .brief-caret { transform: rotate(90deg); }
 .brief-label { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; color: #111827; letter-spacing: -.01em; }
 .brief-peek {
