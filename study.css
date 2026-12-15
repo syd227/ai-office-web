@@ -8,6 +8,9 @@
  *  - 브리프는 접기/펼치기 카드. 기본은 접힘(localStorage에 선택 저장).
  */
 
+/* 데스크톱에서 .app의 위아래 여백이 body 밖으로 무너져 페이지가 16px 더 스크롤되던 문제 방지 */
+body { display: flow-root; }
+
 .app { max-width: 900px; overflow: hidden; height: 100vh; height: 100dvh; }
 @media (min-width: 800px) {
   .app { height: calc(100vh - 32px); height: calc(100dvh - 32px); }
