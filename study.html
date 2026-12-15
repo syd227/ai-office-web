@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#ffffff" />
-<title>주간 스터디 · 7개 직무 토론방</title>
+<title>주간 스터디 · 7개 직무 토론방 + 관심 분야</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%A7%AC%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
-<link rel="stylesheet" href="study.css?v=20261215e" />
+<link rel="stylesheet" href="study.css?v=20261215f" />
 </head>
 <body>
 
@@ -16,7 +16,7 @@
   <div class="login-card">
     <div class="login-mark" aria-hidden="true">🧬</div>
     <h1 class="login-title">주간 스터디</h1>
-    <p class="login-sub">이번 주 이슈로 7개 직무 방에서<br />제미나이와 토론하고, 노션에 발행한다</p>
+    <p class="login-sub">이번 주 이슈로 7개 직무 방에서<br />제미나이와 토론하고, 노션에 발행한다<br />＋ 🧬 관심 분야 · 의학적 동향 방</p>
 
     <div id="google-button" class="google-slot"></div>
     <p id="login-error" class="login-error" role="alert" hidden></p>
@@ -82,17 +82,42 @@
         <div class="empty-mark" aria-hidden="true">🗓️</div>
         <h2 id="empty-title">이번 주 방이 아직 열리지 않았어요</h2>
         <p id="empty-body">매주 금요일 21:00에 그 주 수집 데이터로 7개 방의 브리핑과 첫 질문이 열립니다.
-          일요일 24:00(월요일 00:00)에 대화가 자동으로 노션에 발행됩니다.</p>
+          일요일 24:00(월요일 00:00)에 대화가 자동으로 노션에 발행됩니다.
+          🧬 관심 분야 방은 언제나 열려 있습니다.</p>
         <p class="muted" id="empty-detail"></p>
       </div>
     </section>
   </main>
 
   <div id="toast" class="toast" role="status" hidden></div>
+
+  <!-- 🧬 관심 분야 방: 붙여넣기 → PubMed → 노션 리서치 트래커 -->
+  <section id="focus-sheet" class="sheet" hidden aria-modal="true" role="dialog" aria-labelledby="focus-sheet-title">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 id="focus-sheet-title">최신 동향 찾아 DB 추가</h2>
+        <button id="focus-close" class="ghost" type="button">닫기</button>
+      </div>
+      <p class="sheet-note">기사 본문·링크·논문 초록을 붙여넣으면 PubMed에서 관련 최신 논문을 찾아
+        요약하고, 노션 <strong>관심 분야 리서치 트래커</strong>에 행으로 넣습니다.</p>
+      <textarea id="focus-text" rows="8" placeholder="예) 췌장암 3상에서 GLP-1 병용요법 결과가 나왔다는 기사 본문…&#10;또는 https://pubmed.ncbi.nlm.nih.gov/43179919/ 링크"></textarea>
+      <div class="sheet-row">
+        <label class="sheet-label" for="focus-count">논문 수</label>
+        <select id="focus-count">
+          <option value="1">1편</option>
+          <option value="2">2편</option>
+          <option value="3" selected>3편</option>
+          <option value="5">5편</option>
+        </select>
+        <button id="focus-add" class="primary" type="button">찾아서 DB에 추가</button>
+      </div>
+      <p id="focus-error" class="inline-error" role="alert" hidden></p>
+    </div>
+  </section>
 </section>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js"></script>
-<script src="study.js?v=20261215e"></script>
+<script src="study.js?v=20261215f"></script>
 </body>
 </html>

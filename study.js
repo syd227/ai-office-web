@@ -1,4 +1,4 @@
-/* 주간 스터디 · 7개 직무 토론방
+/* 주간 스터디 · 7개 직무 토론방 + 🧬 관심 분야 방
  *
  * - 기존 대시보드와 같은 Google 로그인(GIS) → 릴레이 24시간 세션 토큰.
  * - 방 목록·브리프·대화는 릴레이(/api/study/*)가 들고 있고, 제미나이 호출도
@@ -16,7 +16,9 @@
   const ROOM_LABEL = {
     ra_case: "RA 사례", ra_project: "RA 프로젝트", pv_kb: "PV 지식", pv_project: "PV 프로젝트",
     bd_case: "BD 케이스", msl_kb: "MSL 지식", msl_project: "MSL 프로젝트",
+    focus_research: "🧬 관심 분야",
   };
+  const FOCUS_ROOM = "focus_research";
 
   const el = (id) => document.getElementById(id);
 
@@ -35,6 +37,7 @@
     busy: false,
     briefOpen: false,
     toastTimer: null,
+    focusBusy: false,
   };
 
   /* ── 공통 ─────────────────────────────────────────────── */
@@ -240,8 +243,7 @@
       const label = ROOM_LABEL[room.room_id] || room.title || room.room_id;
       const done = room.published ? " · 발행됨" : room.publish_requested ? " · 발행 대기" : "";
       button.innerHTML = `<span class="dot"></span><span>${escapeHtml(label)}</span>` +
-        `<span class="count">${room.message_count || 0}${done}</span>`;
-      button.addEventListener("click", () => openRoom(room.room_id));
+        `<span class="count">${room.message_count || 0}${done}</span>`;      button.addEventListener("click", () => openRoom(room.room_id));
       nav.appendChild(button);
     });
   }
@@ -277,15 +279,23 @@
   function renderRoom() {
     const room = state.room || {};
     const head = el("room-head");
+    const isFocus = room.room_id === FOCUS_ROOM;
     const label = ROOM_LABEL[room.room_id] || room.title || "";
-    const status = room.published
-      ? `<span class="pill ok">노션 발행 완료${room.published_at ? " · " + clock(room.published_at) : ""}</span>`
-      : room.publish_requested
-        ? '<span class="pill warn">발행 요청됨 · 다음 실행에서 기록</span>'
-        : '<span class="pill">일요일 24:00 자동 발행</span>';
-    const publishBtn = room.published
-      ? `<a class="btn-publish is-done" href="${escapeHtml((room.published.ko && room.published.ko.url) || (room.published.en && room.published.en.url) || "#")}" target="_blank" rel="noopener noreferrer">노션에서 보기</a>`
-      : `<button id="publish" class="btn-publish" type="button"${room.publish_requested ? " disabled" : ""}>노션에 리포트 발행</button>`;
+    const status = isFocus
+      ? (room.published
+        ? `<span class="pill ok">노션에 저장함${room.published_at ? " · " + clock(room.published_at) : ""}</span>`
+        : '<span class="pill ok">PubMed · 노션 리서치 트래커</span>')
+      : room.published
+        ? `<span class="pill ok">노션 발행 완료${room.published_at ? " · " + clock(room.published_at) : ""}</span>`
+        : room.publish_requested
+          ? '<span class="pill warn">발행 요청됨 · 다음 실행에서 기록</span>'
+          : '<span class="pill">일요일 24:00 자동 발행</span>';
+    const publishBtn = isFocus
+      ? `<button id="focus-open" class="btn-focus" type="button">🔍 최신 동향 찾아 DB 추가</button>
+         <button id="focus-save" class="btn-ghost-focus" type="button">🗒 대화 요약 저장</button>`
+      : room.published
+        ? `<a class="btn-publish is-done" href="${escapeHtml((room.published.ko && room.published.ko.url) || (room.published.en && room.published.en.url) || "#")}" target="_blank" rel="noopener noreferrer">노션에서 보기</a>`
+        : `<button id="publish" class="btn-publish" type="button"${room.publish_requested ? " disabled" : ""}>노션에 리포트 발행</button>`;
     head.innerHTML = `
       <div>
         <h2 class="room-title">${escapeHtml(label)}</h2>
@@ -322,6 +332,10 @@
     renderChat(room.messages || []);
     const publish = el("publish");
     if (publish) publish.addEventListener("click", requestPublish);
+    const focusOpen = el("focus-open");
+    if (focusOpen) focusOpen.addEventListener("click", openFocusSheet);
+    const focusSave = el("focus-save");
+    if (focusSave) focusSave.addEventListener("click", saveFocusSummary);
     el("reload").addEventListener("click", () => openRoom(state.roomId));
     if (!(room.messages || []).length) el("chat-input").focus();
   }
@@ -361,10 +375,10 @@
     }
     messages.forEach((message) => {
       const node = document.createElement("div");
-      node.className = `msg ${message.role === "user" ? "user" : "gemini"}`;
+      node.className = `msg ${message.role === "user" ? "user" : message.role === "db" ? "db" : "gemini"}`;
       const who = document.createElement("span");
       who.className = "who";
-      who.textContent = message.role === "user" ? "나" : "제미나이";
+      who.textContent = message.role === "user" ? "나" : message.role === "db" ? "노션 리서치 트래커" : "제미나이";
       node.appendChild(who);
       node.appendChild(document.createTextNode(message.text || ""));
       box.appendChild(node);
@@ -387,10 +401,11 @@
   function appendMessage(role, text, pending) {
     const box = el("chat");
     const node = document.createElement("div");
-    node.className = `msg ${role === "user" ? "user" : "gemini"}${pending ? " pending" : ""}`;
+    const kind = role === "user" ? "user" : role === "db" ? "db" : "gemini";
+    node.className = `msg ${kind}${pending ? " pending" : ""}`;
     const who = document.createElement("span");
     who.className = "who";
-    who.textContent = role === "user" ? "나" : "제미나이";
+    who.textContent = role === "user" ? "나" : role === "db" ? "노션 리서치 트래커" : "제미나이";
     node.appendChild(who);
     node.appendChild(document.createTextNode(text));
     box.appendChild(node);
@@ -462,11 +477,109 @@
     }
   }
 
+  /* ── 🧬 관심 분야 방 ────────────────────────────────── */
+
+  function openFocusSheet() {
+    if (DEMO) { toast("미리보기 모드입니다. 로그인하면 붙여넣기 창이 열립니다."); return; }
+    el("focus-error").hidden = true;
+    show(el("focus-sheet"));
+    setTimeout(() => el("focus-text").focus(), 40);
+  }
+
+  function closeFocusSheet() {
+    hide(el("focus-sheet"));
+  }
+
+  function describeFailure(err) {
+    if (err.status === 502) return err.message || "PubMed·제미나이 응답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+    if (err.status === 503) return "릴레이에 GEMINI_API_KEY가 아직 없어요.";
+    return err.message || "요청을 처리하지 못했어요.";
+  }
+
+  async function submitFocusResearch() {
+    const button = el("focus-add");
+    const errorNode = el("focus-error");
+    const text = el("focus-text").value.trim().slice(0, 11000);
+    if (state.focusBusy) return;
+    if (!text) {
+      errorNode.textContent = "기사 본문이나 링크를 먼저 붙여넣어 주세요.";
+      show(errorNode);
+      return;
+    }
+    if (DEMO) { toast("미리보기 모드입니다."); return; }
+    state.focusBusy = true;
+    button.disabled = true;
+    hide(errorNode);
+    const label = button.textContent;
+    button.textContent = "PubMed에서 찾는 중…";
+    try {
+      const data = await api("/api/study/focus/research-add", {
+        method: "POST",
+        body: {
+          week: state.week,
+          room_id: state.roomId,
+          text,
+          max_papers: Number(el("focus-count").value) || 3,
+        },
+      });
+      closeFocusSheet();
+      el("focus-text").value = "";
+      const added = (data.written || []).length;
+      const found = (data.papers || []).length;
+      toast(added
+        ? `최신 논문 ${found}편을 찾아 노션 DB에 ${added}건 추가했어요.`
+        : `최신 논문 ${found}편을 찾았어요. ${(data.warnings || [])[0] || ""}`.trim());
+      await openRoom(state.roomId);
+    } catch (err) {
+      if (err.status !== 401) {
+        errorNode.textContent = describeFailure(err);
+        show(errorNode);
+      }
+    } finally {
+      state.focusBusy = false;
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
+  async function saveFocusSummary() {
+    const button = el("focus-save");
+    if (!state.room || button.disabled) return;
+    if (DEMO) { toast("미리보기 모드입니다. 로그인하면 대화가 요약되어 노션에 저장됩니다."); return; }
+    if (!(state.room.messages || []).length) { toast("아직 대화가 없어요."); return; }
+    if (!window.confirm("이 방에서 나눈 대화를 요약해 노션 리서치 트래커에 한 행으로 저장할까요?")) return;
+    button.disabled = true;
+    const label = button.textContent;
+    button.textContent = "요약하는 중…";
+    try {
+      const data = await api("/api/study/focus/save-summary", {
+        method: "POST", body: { week: state.week, room_id: state.roomId },
+      });
+      toast(data.saved
+        ? "대화를 요약해 노션에 저장했어요."
+        : `요약은 만들었지만 노션에 쓰지는 못했어요. ${(data.warnings || [])[0] || ""}`.trim());
+      await openRoom(state.roomId);
+    } catch (err) {
+      if (err.status !== 401) toast(describeFailure(err));
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
   /* ── 시작 ─────────────────────────────────────────────── */
 
   function bind() {
     el("logout").addEventListener("click", () => logout(""));
     el("brief-toggle").addEventListener("click", () => setBriefOpen(!state.briefOpen));
+    el("focus-close").addEventListener("click", closeFocusSheet);
+    el("focus-add").addEventListener("click", submitFocusResearch);
+    el("focus-sheet").addEventListener("click", (event) => {
+      if (event.target === el("focus-sheet")) closeFocusSheet();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !el("focus-sheet").hidden) closeFocusSheet();
+    });
     el("chat-form").addEventListener("submit", sendMessage);
     el("chat-input").addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
@@ -500,6 +613,15 @@
     { room_id: "ra_project", title: "RA · 프로젝트·학습 기록", week: "2026-W51", message_count: 0, publish_requested: false, published: null,
       brief_md: "## 이번 주 핵심 이슈\n\n- **ICH 총회 결과** (2026-12-12) — 작업반 12개가 병행 meeting을 가졌습니다.\n\n## 이번 주에 볼 관점\n\n규제 변화가 진행 중인 프로젝트의 일정표를 어떻게 바꾸는지 정리해 보세요.",
       opening_question: "이번 주 규제 변화가 진행 중인 프로젝트 일정을 바꾸나요?", issues: [], messages: [] },
+    { room_id: "focus_research", title: "🧬 관심 분야 · 의학적 동향", week: "2026-W51", message_count: 3, publish_requested: false, published: null,
+      brief_md: "## 이 방에서 하는 일\n\n내가 좋아하는 분야의 기사·과학적 사실·논문을 붙여넣으면, 관련 최신 논문과 동향을 찾아\n관심 분야 리서치 트래커에 기록하고, 그 내용을 함께 이야기합니다.\n\n- `🔍 최신 동향 찾아 DB 추가` — 붙여넣은 내용과 같은 주제의 최신 논문을 PubMed에서 찾아 노션에 행으로 넣습니다.\n- `🗒 대화 요약 저장` — 나눈 이야기를 축약해 노션에 한 행으로 남깁니다.\n\n## 내가 따라가는 7개 분야\n\n항암 · 희귀암 · 여성/유방암 · 비만약 · DDS · 쓸개·담도 질환 · 췌장암",
+      opening_question: "오늘은 어떤 기사나 논문을 함께 볼까요? 붙여넣어 주시면 최신 동향까지 찾아 드릴게요.",
+      issues: [],
+      messages: [
+        { role: "user", text: "췌장암 3상에서 GLP-1 비슷한 약을 병용했다는 기사를 봤어. 이게 무슨 의미인지 잘 모르겠어." },
+        { role: "gemini", text: "GLP-1 수용체 작용제는 원래 혈당과 식욕을 조절하는 약인데, 최근에는 종양 주변의 대사 환경을 바꿔 항암제 반응에 영향을 줄 수 있는지도 연구되고 있어요. 이 기사는 그 가설을 3상에서 확인해 보겠다는 소식으로 보입니다. 아직은 기사 단계이니 논문이 나오면 1차 평가변수가 생존인지 반응률인지부터 보시면 좋겠습니다. 이 결과가 실제 처방으로 이어지려면 어떤 근거가 더 필요하다고 생각하세요?" },
+        { role: "db", text: "췌장암 3상 · 항암/Oncology\n1. [췌장암 3상] GLP-1 작용제 병용요법의 무진행생존 분석 (Lancet Oncol 2026 Dec)\n   요약 예시 문장입니다.\n   https://pubmed.ncbi.nlm.nih.gov/00000000/\n노션 리서치 트래커에 1건을 추가했습니다." },
+      ] },
   ];
 
   function boot() {

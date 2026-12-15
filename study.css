@@ -147,6 +147,51 @@ body { display: flow-root; }
 .msg.gemini { align-self: flex-start; background: #fff; border: 1px solid #e5e8ee; color: #1f2937; border-bottom-left-radius: 6px; }
 .msg .who { display: block; font-size: 11px; opacity: .6; margin-bottom: 3px; }
 .msg.pending { opacity: .55; font-style: italic; }
+/* 노션 리서치 트래커에 넣은 결과 카드 */
+.msg.db {
+  align-self: flex-start; max-width: 96%; background: #f2f8ff; border: 1px solid #cfe1f7;
+  color: #17324d; border-bottom-left-radius: 6px; font-size: 13.5px;
+}
+.msg.db .who { color: #1d4ed8; opacity: .85; font-weight: 700; }
+
+/* 🧬 관심 분야 방 버튼 */
+.btn-focus {
+  border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; border-radius: 11px;
+  padding: 8px 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.btn-focus[disabled] { opacity: .45; cursor: default; }
+.btn-ghost-focus {
+  border: 1px solid #cfe1f7; background: #f2f8ff; color: #1d4ed8; border-radius: 11px;
+  padding: 8px 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.btn-ghost-focus[disabled] { opacity: .45; cursor: default; }
+
+/* ── 붙여넣기 시트 ──────────────────────────────── */
+
+.sheet {
+  position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end;
+  justify-content: center; background: rgba(15, 23, 42, .45); padding: 12px;
+}
+.sheet-card {
+  width: 100%; max-width: 560px; background: #fff; border-radius: 18px;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 10px; max-height: 88vh; overflow-y: auto;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-head h2 { margin: 0; font-size: 16px; }
+.sheet-note { margin: 0; font-size: 12.5px; line-height: 1.55; color: #4b5563; }
+.sheet-card textarea {
+  font: inherit; font-size: 16px; line-height: 1.5; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid #d7dbe3; resize: vertical; min-height: 140px;
+}
+.sheet-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sheet-label { font-size: 12.5px; color: #4b5563; }
+.sheet-row select {
+  font: inherit; font-size: 13px; padding: 7px 8px; border-radius: 10px;
+  border: 1px solid #d7dbe3; background: #fff;
+}
+.sheet-row .primary { margin-left: auto; border-radius: 12px; padding: 11px 16px; font-size: 14px; }
+.sheet-row .primary[disabled] { opacity: .5; }
 
 /* ── 입력 ───────────────────────────────────────────────── */
 
@@ -200,6 +245,8 @@ body { display: flow-root; }
   .brief-toggle { padding: 9px 11px; }
   .brief-body { padding: 0 12px 12px; }
   .msg { max-width: 92%; font-size: 14px; padding: 9px 12px; }
+  .msg.db { max-width: 96%; font-size: 13px; }
+  .btn-focus, .btn-ghost-focus { padding: 7px 10px; font-size: 12px; }
 
   .composer { gap: 6px; padding: 6px 0 calc(4px + env(safe-area-inset-bottom)); }
   .composer .send { padding: 12px 14px; }
