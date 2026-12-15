@@ -212,10 +212,18 @@ body { display: flow-root; }
   .msg { max-width: 94%; font-size: 13.5px; }
 }
 
-/* 낮은 화면(가로 모드 등): 고정 머리를 더 줄여 대화 자리를 확보 */
+/* 낮은 화면(가로 모드·키보드 올라온 상태): 머리를 줄여 대화 자리를 확보.
+ * 주차 선택은 그대로 남긴다(가로 모드에서도 주차를 바꿀 수 있어야 하므로). */
 @media (max-height: 520px) {
   .topbar { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
-  .weekbar { display: none; }
-  .room-tabs { padding-top: 6px; padding-bottom: 6px; }
+  .who { display: none; }
+  .weekbar { padding-top: 4px; padding-bottom: 0; }
+  .week-note { display: none; }
+  .room-tabs { padding-top: 5px; padding-bottom: 5px; }
   .room-head { gap: 6px; }
+  .room-title { font-size: 15px; }
+  .btn-publish { padding: 6px 10px; }
+  .brief-toggle { padding: 7px 11px; }
+  .composer textarea { min-height: 38px; padding: 8px 11px; }
+  .composer .send { padding: 9px 14px; }
 }
