@@ -460,7 +460,7 @@
       if (err.status !== 401) {
         errorNode.textContent = err.status === 503
           ? "릴레이에 GEMINI_API_KEY가 아직 없어요. Render 환경변수에 키를 넣으면 대화가 됩니다."
-          : (err.message || "답변을 받지 못했어요.");
+          : describeFailure(err);
         show(errorNode);
       }
     } finally {
@@ -502,9 +502,16 @@
   }
 
   function describeFailure(err) {
-    if (err.status === 502) return err.message || "PubMed·제미나이 응답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+    const message = err.message || "";
     if (err.status === 503) return "릴레이에 GEMINI_API_KEY가 아직 없어요.";
-    return err.message || "요청을 처리하지 못했어요.";
+    if (err.status === 502) {
+      if (message.indexOf("429") >= 0) {
+        return "지금 제미나이 무료 사용량이 잠깐 찼어요(429). 1분쯤 뒤에 다시 보내 주세요.";
+      }
+      if (message.indexOf("시간 초과") >= 0) return "제미나이가 제시간에 답하지 못했어요. 잠시 뒤 다시 보내 주세요.";
+      return message || "제미나이 응답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+    }
+    return message || "요청을 처리하지 못했어요.";
   }
 
   async function submitFocusResearch() {
