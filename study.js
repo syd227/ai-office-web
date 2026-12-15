@@ -420,6 +420,14 @@
     const text = input.value.trim();
     if (!text) return;
     const resetHeight = () => { input.style.height = ""; };
+    /* 한글 IME: 조합 중에 엔터를 누르면 조합 중이던 마지막 글자가 value에 다시 들어온다.
+       보낸 값과 같은 동안은 한 번 더 비워 준다(그 사이 새로 친 글자는 지우지 않는다). */
+    const clearInput = () => {
+      if (input.value.trim() === text.trim()) {
+        input.value = "";
+        resetHeight();
+      }
+    };
     const errorNode = el("chat-error");
     hide(errorNode);
     if (DEMO) {
@@ -433,6 +441,9 @@
     el("send").disabled = true;
     input.value = "";
     resetHeight();
+    requestAnimationFrame(clearInput);
+    setTimeout(clearInput, 0);
+    setTimeout(clearInput, 80);
     appendMessage("user", text);
     const placeholder = appendMessage("gemini", "생각 중…", true);
     try {
@@ -581,11 +592,20 @@
       if (event.key === "Escape" && !el("focus-sheet").hidden) closeFocusSheet();
     });
     el("chat-form").addEventListener("submit", sendMessage);
-    el("chat-input").addEventListener("keydown", (event) => {
+    const chatInput = el("chat-input");
+    chatInput.addEventListener("keydown", (event) => {
+      // 한글·일본어 IME로 조합 중인 엔터는 글자를 확정하는 키다 — 전송하지 않는다.
+      if (event.isComposing || event.keyCode === 229 || event.key === "Process") return;
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         el("chat-form").requestSubmit();
       }
+    });
+    // 조합이 끝난 뒤 남은 글자가 입력창에 다시 붙는 경우를 한 번 더 막는다.
+    chatInput.addEventListener("compositionend", () => {
+      if (state.busy) return;
+      chatInput.style.height = "auto";
+      chatInput.style.height = `${Math.min(chatInput.scrollHeight, 140)}px`;
     });
     el("week-select").addEventListener("change", (event) => {
       state.roomId = "";

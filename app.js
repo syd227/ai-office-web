@@ -737,6 +737,8 @@
     el("desk-send").addEventListener("click", sendDesk);
     el("desk-input").addEventListener("input", (event) => autoGrow(event.target));
     el("desk-input").addEventListener("keydown", (event) => {
+      // 한글 IME 조합 중의 엔터는 글자 확정 키다 — 보내지 않는다.
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === "Enter" && !event.shiftKey && !isTouch) {
         event.preventDefault();
         sendDesk();
@@ -753,6 +755,8 @@
     el("room-send").addEventListener("click", sendRoom);
     el("room-input").addEventListener("input", (event) => autoGrow(event.target));
     el("room-input").addEventListener("keydown", (event) => {
+      // 한글 IME 조합 중의 엔터는 글자 확정 키다 — 보내지 않는다.
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === "Enter" && !event.shiftKey && !isTouch) {
         event.preventDefault();
         sendRoom();
