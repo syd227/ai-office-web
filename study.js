@@ -305,7 +305,7 @@
         <div class="room-meta">
           <span class="pill week-only">${escapeHtml(room.week || state.week)}</span>
           ${status}
-          ${isFocus ? '<span class="pill">노션은 아래 [대화 요약 저장]으로</span>' : ""}
+          ${isFocus ? '<span class="pill">노션 기록은 🗒 대화 요약 저장</span>' : ""}
         </div>
       </div>
       <div class="room-meta">
