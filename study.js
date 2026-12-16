@@ -38,6 +38,7 @@
     briefOpen: false,
     toastTimer: null,
     focusBusy: false,
+    lastPublish: null,
   };
 
   /* ── 공통 ─────────────────────────────────────────────── */
@@ -227,7 +228,7 @@
       select.appendChild(option);
     });
     el("week-note").textContent = state.week
-      ? `이번 주 방 ${state.rooms.length}개 · 금 21:00 오픈 · 일 24:00 자동 발행`
+      ? `이번 주 방 ${state.rooms.length}개 · 금 21:00 오픈 · 발행은 방마다 내가 누를 때`
       : "아직 열린 주차가 없습니다";
   }
 
@@ -241,7 +242,7 @@
       button.setAttribute("role", "tab");
       button.setAttribute("aria-selected", room.room_id === state.roomId ? "true" : "false");
       const label = ROOM_LABEL[room.room_id] || room.title || room.room_id;
-      const done = room.published ? " · 발행됨" : room.publish_requested ? " · 발행 대기" : "";
+      const done = room.published ? " · 발행됨" : "";
       button.innerHTML = `<span class="dot"></span><span>${escapeHtml(label)}</span>` +
         `<span class="count">${room.message_count || 0}${done}</span>`;      button.addEventListener("click", () => openRoom(room.room_id));
       nav.appendChild(button);
@@ -281,33 +282,37 @@
     const head = el("room-head");
     const isFocus = room.room_id === FOCUS_ROOM;
     const label = ROOM_LABEL[room.room_id] || room.title || "";
+    const published = room.published || null;
     const status = isFocus
-      ? (room.published
+      ? (published
         ? `<span class="pill ok">노션에 저장함${room.published_at ? " · " + clock(room.published_at) : ""}</span>`
         : '<span class="pill ok">PubMed · 노션 리서치 트래커</span>')
-      : room.published
+      : published
         ? `<span class="pill ok">노션 발행 완료${room.published_at ? " · " + clock(room.published_at) : ""}</span>`
-        : room.publish_requested
-          ? '<span class="pill warn">발행 요청됨 · 다음 실행에서 기록</span>'
-          : '<span class="pill">일요일 24:00 자동 발행</span>';
+        : '<span class="pill">아직 노션에 안 올림</span>';
+    const notionLinks = ["ko", "en"]
+      .filter((lang) => published && published[lang] && published[lang].url)
+      .map((lang) => `<a class="notion-link" href="${escapeHtml(published[lang].url)}" target="_blank" rel="noopener noreferrer">${lang === "ko" ? "한글" : "영문"} 보기</a>`)
+      .join("");
     const publishBtn = isFocus
       ? `<button id="focus-open" class="btn-focus" type="button">🔍 최신 동향 찾아 DB 추가</button>
          <button id="focus-save" class="btn-ghost-focus" type="button">🗒 대화 요약 저장</button>`
-      : room.published
-        ? `<a class="btn-publish is-done" href="${escapeHtml((room.published.ko && room.published.ko.url) || (room.published.en && room.published.en.url) || "#")}" target="_blank" rel="noopener noreferrer">노션에서 보기</a>`
-        : `<button id="publish" class="btn-publish" type="button"${room.publish_requested ? " disabled" : ""}>노션에 리포트 발행</button>`;
+      : `<button id="publish" class="btn-publish${published ? " is-done" : ""}" type="button">${published ? "📤 노션에 다시 올리기" : "📤 노션에 올리기"}</button>
+         ${notionLinks}`;
     head.innerHTML = `
       <div>
         <h2 class="room-title">${escapeHtml(label)}</h2>
         <div class="room-meta">
           <span class="pill week-only">${escapeHtml(room.week || state.week)}</span>
           ${status}
+          ${isFocus ? '<span class="pill">노션은 아래 [대화 요약 저장]으로</span>' : ""}
         </div>
       </div>
       <div class="room-meta">
         ${publishBtn}
         <button id="reload" class="ghost" type="button">새로고침</button>
-      </div>`;
+      </div>
+      <div id="publish-result" class="publish-result" hidden></div>`;
 
     const brief = el("brief-body");
     const issues = (room.issues || []).map((issue) => {
@@ -331,7 +336,8 @@
 
     renderChat(room.messages || []);
     const publish = el("publish");
-    if (publish) publish.addEventListener("click", requestPublish);
+    if (publish) publish.addEventListener("click", publishNow);
+    renderPublishResult();
     const focusOpen = el("focus-open");
     if (focusOpen) focusOpen.addEventListener("click", openFocusSheet);
     const focusSave = el("focus-save");
@@ -470,22 +476,93 @@
     }
   }
 
-  async function requestPublish() {
+  /* ── 노션에 올리기 (방 1개 · 지금 바로) ───────────────── */
+
+  /* 영어/한글 결과를 한 줄씩: 어느 DB에 올라갔는지, 실패하면 이유까지. */
+  function publishLines(data) {
+    const lines = [];
+    ["en", "ko"].forEach((lang) => {
+      const page = (data.pages || {})[lang];
+      if (!page) return;
+      const head = `${lang === "en" ? "영문" : "한글"} · ${page.database || ""}`;
+      if (page.page_id) {
+        const link = page.url
+          ? ` · <a href="${escapeHtml(page.url)}" target="_blank" rel="noopener noreferrer">보기</a>`
+          : "";
+        const replaced = page.replaced ? " (이전 페이지는 휴지통으로)" : "";
+        lines.push(`<div class="ok">✓ ${escapeHtml(head)} — 올림${replaced}${link}</div>`);
+      } else {
+        lines.push(`<div class="bad">✗ ${escapeHtml(head)} — 올리지 못함</div>`);
+      }
+    });
+    (data.errors || []).forEach((error) => {
+      lines.push(`<div class="bad">${escapeHtml(error)}</div>`);
+    });
+    (data.warnings || []).forEach((warning) => {
+      lines.push(`<div class="muted-line">${escapeHtml(warning)}</div>`);
+    });
+    return lines;
+  }
+
+  function renderPublishResult() {
+    const node = el("publish-result");
+    if (!node) return;
+    const last = state.lastPublish;
+    if (!last || last.roomId !== state.roomId) {
+      node.innerHTML = "";
+      hide(node);
+      return;
+    }
+    const when = last.at ? `${new Date(last.at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} · ` : "";
+    node.innerHTML = `<div class="publish-result-head">${when}노션 발행 결과</div>` + publishLines(last.data).join("");
+    show(node);
+  }
+
+  async function publishNow() {
     const button = el("publish");
-    if (!state.room || button.disabled) return;
-    if (DEMO) { toast("미리보기 모드입니다. 로그인하면 발행 요청이 전송됩니다."); return; }
-    if (!window.confirm("이 방의 대화를 노션 영문·한글 DB에 발행할까요?\n(다음 발행 실행에서 기록되고, 하루 안에 반영됩니다.)")) return;
-    button.disabled = true;
+    if (!state.room || (button && button.disabled)) return;
+    if (DEMO) { toast("미리보기 모드입니다. 로그인하면 이 방이 노션에 올라갑니다."); return; }
+    if (!(state.room.messages || []).length) {
+      toast("아직 대화가 없어요. 한두 문장이라도 나눈 뒤에 올려 주세요.");
+      return;
+    }
+    const again = !!(state.room.published);
+    const question = again
+      ? "이 방을 다시 정리해 노션에 올릴까요?\n이전 리포트 페이지는 노션 휴지통으로 옮겨집니다(복원 가능)."
+      : "이 방의 대화를 정리해 노션 영문·한글 DB에 지금 올릴까요?\n20~60초쯤 걸리고, 결과가 여기 표시됩니다.";
+    if (!window.confirm(question)) return;
+    const label = button ? button.textContent : "";
+    if (button) { button.disabled = true; button.textContent = "노션에 올리는 중…"; }
     try {
-      await api("/api/study/request-publish", {
-        method: "POST", body: { week: state.week, room_id: state.roomId },
+      const data = await api("/api/study/publish", {
+        method: "POST",
+        body: { week: state.week, room_id: state.roomId, replace: again },
       });
-      toast("발행을 요청했어요. 다음 실행에서 노션에 기록됩니다.");
+      state.lastPublish = { roomId: state.roomId, data, at: Date.now() };
+      const done = ["en", "ko"].filter((lang) => (data.pages || {})[lang] && data.pages[lang].page_id);
+      if (data.errors && data.errors.length) {
+        toast(done.length ? "일부만 올라갔어요. 아래 결과를 확인해 주세요." : "노션에 올리지 못했어요. 아래 결과를 확인해 주세요.");
+      } else {
+        toast(`노션에 올렸어요 (${done.map((lang) => (lang === "en" ? "영문" : "한글")).join(" · ")})`);
+      }
       await openRoom(state.roomId);
     } catch (err) {
-      button.disabled = false;
-      if (err.status !== 401) toast(err.message || "발행 요청에 실패했어요.");
+      if (err.status !== 401) {
+        const data = { pages: {}, errors: [describePublishFailure(err)], warnings: [] };
+        state.lastPublish = { roomId: state.roomId, data, at: Date.now() };
+        renderPublishResult();
+        toast(describePublishFailure(err));
+      }
+      if (button) { button.disabled = false; button.textContent = label; }
     }
+  }
+
+  function describePublishFailure(err) {
+    if (err.status === 409) return err.message || "아직 올릴 대화가 없어요.";
+    if (err.status === 503) return "릴레이에 NOTION_TOKEN이 없어요. Render 환경변수를 확인해 주세요.";
+    if (err.status === 400) return err.message || "이 방은 노션 DB와 연결되어 있지 않아요.";
+    if (err.status === 502) return err.message || "노션에 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+    return err.message || "노션 발행에 실패했어요.";
   }
 
   /* ── 🧬 관심 분야 방 ────────────────────────────────── */
